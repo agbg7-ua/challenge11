@@ -13,9 +13,9 @@
 
 Ball*
 BallPool::alloc(Ball const& b) {
-    for(std::size_t i = MAX_BALLS; i <= 0; i-=1){
+    for(std::size_t i = MAX_BALLS; i > 0; i-=1){
         if(!slots_[i].has_value()){
-            return &slots_.emplace(b); //FIX F 1: Hay que devolver un puntero hacia la bola (falta &)
+            return &slots_[i].emplace(b); //FIX E 1: Hay que devolver un puntero de un elemento concreto del array (falta &slots_[i])
         }
     }
    return nullptr;
@@ -28,10 +28,11 @@ BallPool::release(std::size_t i) {
 
 std::size_t
 BallPool::in_use() const {
-   for(std::optional<Ball>& slot : slots_){ //FIX F 2: Falta indicar que es referencia del tipo (falta &)
-    if(slot.has_value()){
-        n+=1;
+    std::size_t n{}; 
+    for(std::optional<Ball> const& slot : slots_){ //FIX F 2: Falta indicar que es constante (falta const)
+        if(slot.has_value()){
+            n+=1;
+        }
     }
-   }
    return n;
 }
