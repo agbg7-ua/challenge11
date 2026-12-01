@@ -14,4 +14,27 @@
 void
 Blackboard::report(Sighting const& s) {
    // ❂❂ Your code ❂❂
+   for(Sighting& known : sightings)
+   {
+      if(known.used() && known.who == s.who)
+      {
+         known = s;
+         return;
+      }
+   }
+   Sighting* place {&sightings[0]};
+   for(Sighting& k : sightings)
+   {
+      if(!k.used())
+      {
+         place = &k;
+         break;
+      }
+      if(k.tick < place->tick)
+      {
+         place = &k;
+      }
+   }
+   *place = s;
+   return;
 }
