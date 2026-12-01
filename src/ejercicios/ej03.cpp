@@ -16,7 +16,19 @@ Status
 BehaviourTree::selector(std::size_t i, Context& ctx) const {
    auto const&    kids{ nodes[i].children };
    std::uint32_t& at{ ctx.ai.memory.of[i] };          // the child it is on
-   // ❂❂ Your code ❂❂
+   
+   while(at < kids.size()) {
+
+      auto const s { run(kids[at], ctx) };
+
+      if(s == Status::Running) { return Status::Running; }
+      if(s == Status::Success) { 
+         at = 0;
+         return Status::Success;
+      }
+      at += 1;
+   }
+
    at = 0;
    return Status::Failure;
 }
