@@ -1,37 +1,25 @@
 //========================================================================================
-// Ejercicio 9: el pool de bolas, que da siempre el último hueco libre
+// Ejercicio 10: las bolas pintan a todos los rivales que tocan
 //
-// TIENES QUE COMPLETAR ALGO: BallPool::alloc e in_use, en ❂❂ Your code ❂❂.
+// TIENES QUE COMPLETAR ALGO: SceneGame::balls_hit, en ❂❂ Your code ❂❂.
 //
 // 1. Pasa aquí tu código del papel, tal cual.
-// 2. Ejecuta `make ej09`: las pruebas P1 y P2.
+// 2. Ejecuta `make ej10`: las pruebas P1 y P2.
 // 3. Si algo falla, corrígelo y explica cada cambio con su comentario:
 //    `// FIX <tipo><nº>: <motivo>` (N, E, S o F, como dice la rúbrica).
-// 4. Juega con tu versión: `make run CON=ej09`.
+// 4. Juega con tu versión: `make run CON=ej10`.
 //========================================================================================
-#include <scn/balls.hpp>
-
-Ball*
-BallPool::alloc(Ball const& b) {
-    for(std::size_t i = MAX_BALLS; i <= 0; i-=1){
-        if(!slots_[i].has_value()){
-            return &slots_.emplace(b); //FIX F 1: Hay que devolver un puntero hacia la bola (falta &)
-        }
-    }
-   return nullptr;
-}
+#include <scn/scene_game.hpp>
 
 void
-BallPool::release(std::size_t i) {
-   slots_[i].reset();
-}
-
-std::size_t
-BallPool::in_use() const {
-   for(std::optional<Ball>& slot : slots_){ //FIX F 2: Falta indicar que es referencia del tipo (falta &)
-    if(slot.has_value()){
-        n+=1;
-    }
-   }
-   return n;
+SceneGame::balls_hit() {
+   balls_.for_each([&](std::size_t i, Ball& b) {
+      Box const box {ball_box(b)}; //FIX S 1: Falta punto y coma
+      EM_.for_each_matching([&](CMP_PLAYER, Entity p){
+         if(enemy && b.team != p.player.team && boc.overlaps(p.col.box_at(p.phy.pos))){//FIX S 2: box.at en lugar de box_at   
+            balls_.release(i);
+            paint(*p);
+         }
+      })
+   }); //FIX S 3: Sobra punto y coma
 }
