@@ -15,11 +15,12 @@ void
 SceneGame::balls_hit() {
    balls_.for_each([&](std::size_t i, Ball& b) {
       Box const box {ball_box(b)}; //FIX S 1: Falta punto y coma
-      EM_.for_each_matching([&](CMP_PLAYER, Entity p){
-         if(enemy && b.team != p.player.team && boc.overlaps(p.col.box_at(p.phy.pos))){//FIX S 2: box.at en lugar de box_at   
+      EM_.for_each_matching(CMP_PLAYER, [&] (Entity p) { // FIX E 1: los parametros estaban definidos al reves (estaba puesto [&] (CMP_PLAYER), Entity p)
+         bool const enemy { p.player.team != b.team }; // FIX F 2: faltaba declarar el enemy
+         if(enemy && b.team != p.player.team && box.overlaps(p.col.box_at(p.phy.pos))){//FIX S 3: box.at en lugar de box_at   
             balls_.release(i);
-            paint(*p);
+            paint(p); // FIX E 4: se pintaba mal, se ponia paint(*p) en lugar de paint(p)
          }
-      })
-   }); //FIX S 3: Sobra punto y coma
+      });
+   });
 }
