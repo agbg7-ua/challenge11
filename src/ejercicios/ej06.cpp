@@ -15,5 +15,29 @@ Sighting const*
 Blackboard::best_for(Vec2 me) const {
    Sighting const* best{ nullptr };
    // ❂❂ Your code ❂❂
+
+   std::uint32_t mayor_tick = 0;
+   float menor_dist = 0.0f;
+
+   for (auto &s : sightings) {
+      if (!s.used()) { continue; }
+
+      std::uint32_t t = s.tick;
+      
+      if (best == nullptr || t > mayor_tick) {
+         best = &s;
+         menor_dist = (s.where - me).length2();
+         mayor_tick = s.tick;
+      } else if (t == mayor_tick) { // FIX E 1: por despiste se esta asignando "=" en lugar de comparar "=="
+         float dist = (s.where - me).length2();
+
+         if (dist < menor_dist) {
+            best = &s;
+            menor_dist = dist;
+            mayor_tick = s.tick;
+         }
+      }
+   }
+
    return best;
 }
