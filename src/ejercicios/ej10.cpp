@@ -14,13 +14,14 @@
 void
 SceneGame::balls_hit() {
    balls_.for_each([&](std::size_t i, Ball& b) {
-      Box const box {ball_box(b)}; //FIX S 1: Falta punto y coma
-      EM_.for_each_matching(CMP_PLAYER, [&] (Entity p) { // FIX E 1: los parametros estaban definidos al reves (estaba puesto [&] (CMP_PLAYER), Entity p)
-         bool const enemy { p.player.team != b.team }; // FIX F 2: faltaba declarar el enemy
-         if(enemy && b.team != p.player.team && box.overlaps(p.col.box_at(p.phy.pos))){//FIX S 3: box.at en lugar de box_at   
-            balls_.release(i);
-            paint(p); // FIX E 4: se pintaba mal, se ponia paint(*p) en lugar de paint(p)
+      Box const box{ ball_box(b) };
+      Entity* hit{nullptr}; // FIX F 1: faltaba hit
+      EM_.for_each_matching(CMP_PLAYER, [&](Entity& p) { // FIX E 2: los parametros estaban definidos al reves
+         if (p.player.team != b.team && box.overlaps(p.col.box_at(p.phy.pos))) { // FIX S 3: se habia piuesto box.at en vez de box_at
+            paint(p); // FIX E 4: estaba mal
+            hit = &p;
          }
       });
+      if (hit) { balls_.release(i); } // FIX F 2: liberar tras recorrer para pintar a todos los rivales.
    });
 }
