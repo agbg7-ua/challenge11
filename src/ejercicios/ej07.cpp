@@ -16,8 +16,8 @@
 
 EntityRef
 EntityManager::ref(Entity const& e) const {
-   // ❂❂ Your code ❂❂ (1)
-   return {};
+   std::size_t const i{ static_cast<std::size_t>(&e - entities_.data()) };
+   return { .index = static_cast<std::uint8_t>(i), .gen = gens_[i] };
 }
 
 // Ya está escrito: la versión en la que se puede escribir usa la de solo lectura
@@ -28,17 +28,37 @@ EntityManager::get(EntityRef r) {
 
 Entity const*
 EntityManager::get(EntityRef r) const {
-   // ❂❂ Your code ❂❂ (2)
-   return nullptr;
+   if (r.index >= entities_.size())
+   { 
+      return nullptr;
+   }
+   Entity const& e{ entities_[r.index] };
+   if (e.cmp.empty() || gens_[r.index] != r.gen)
+   {
+      return nullptr;
+   }
+   return &e;
 }
 
 void
 EntityManager::destroy_entity(Entity& e) {
-   // ❂❂ Your code ❂❂ (3)
+   std::size_t const i{ static_cast<std::size_t>(&e - entities_.data()) };
+   e = Entity{};
+   gens_[i] = static_cast<std::uint8_t>(gens_[i] + 1);
 }
 
 std::size_t
 Blackboard::forget_gone(EntityManager const& EM) {
-   // ❂❂ Your code ❂❂ (4)
-   return 0;
+   std::size_t n{}; // FIX F1 Al no leer la parte de distinto al entrenamiento no he añadidio el contador a devolver.
+   for (Sighting& s : sightings)
+   {
+      if (s.used() && !EM.get(s.who))
+      {
+         s = Sighting{};
+         n+= 1; //FIX F2
+      }
+   }
+   return n; //FIX F3
 }
+
+// Resumen: Al no leer la parte de distinto al entrenamiento no he añadido el contador de avisos olvidados por lo que he tenido que poner 3 línea para ese mismo contador.
