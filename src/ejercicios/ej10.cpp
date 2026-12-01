@@ -18,10 +18,10 @@ SceneGame::balls_hit() {
       Entity* hit{nullptr}; // FIX F 1: faltaba hit
       EM_.for_each_matching(CMP_PLAYER, [&](Entity& p) { // FIX E 2: los parametros estaban definidos al reves
          if (p.player.team != b.team && box.overlaps(p.col.box_at(p.phy.pos))) { // FIX S 3: se habia piuesto box.at en vez de box_at
-            paint(p); // FIX E 4: estaba mal
-            hit = &p;
+            paint(p); // FIX E 4: estaba mal, ponia paint(*p)
+            hit = &p; // FIX F 5: esto no estaba 
          }
       });
-      if (hit) { balls_.release(i); } // FIX F 2: liberar tras recorrer para pintar a todos los rivales.
+      if (hit) { balls_.release(i); } // FIX E 6: el release estaba mal puesto, se hacia antes de comprobar si habia golpeado a alguien
    });
 }
