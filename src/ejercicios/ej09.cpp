@@ -13,9 +13,9 @@
 
 Ball*
 BallPool::alloc(Ball const& b) {
-    for(std::size_t i = MAX_BALLS-1; i >= 0; i-=1){
-        if(!slots_[i].has_value()){
-            return &slots_[i].emplace(b); //FIX E 1: Hay que devolver un puntero de un elemento concreto del array (falta &slots_[i])
+    for(std::size_t i = MAX_BALLS; i > 0; i-=1){
+        if(!slots_[i-1].has_value()){ // Fix (L) 1: La lógica de  bucle estaba mal porque se llamaba fuera del size (slots_[i] en lugar de slots_[i-1])
+            return &slots_[i-1].emplace(b); //FIX E 2: Hay que devolver un puntero de un elemento concreto del array (falta &slots_[i])
         }
     }
    return nullptr;
